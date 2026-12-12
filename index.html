@@ -3,7 +3,7 @@
 <style>
 :root{font-family:system-ui,sans-serif;color:#142b25;background:#f2f6f3;line-height:1.5}*{box-sizing:border-box}header{background:#103d31;color:#fff;padding:44px max(20px,calc((100% - 1120px)/2))}h1{margin:0;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em}header p{margin:.25rem 0 0;color:#d2ece0}main{max-width:1160px;margin:auto;padding:22px 20px 44px}.filters,.card,section{background:white;border:1px solid #d9e5dd;border-radius:14px;padding:16px}.filters,.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}.filters{align-items:end}label{font-size:.85rem;font-weight:650}input,select,button{font:inherit;color:inherit;background:#fff;border:1px solid #a6bdb0;border-radius:7px;width:100%;min-height:40px;padding:5px 8px}button{background:#176348;color:#fff;cursor:pointer;font-weight:650}button:disabled{opacity:.5}.metrics{margin:16px 0}.card strong{display:block;font-size:1.35rem}.card span,small{color:#426359}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wide{grid-column:1/-1}h2{font-size:1.1rem;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #e5eee8}th:first-child,td:first-child{text-align:left}meter{display:block;width:100%;height:12px;accent-color:#217452}footer{margin-top:20px}a{color:#176348}@media(max-width:720px){.panels{grid-template-columns:1fr}}@media(max-width:375px){main{padding-inline:10px}section{padding-inline:8px}}
 </style><body><header><h1>D-Mart Sales Analytics</h1><p>Explore sales and profitability across stores, categories, and months.</p></header>
-<main><form class="filters" id="filters"><label>From<input id="from" type="date"></label><label>Through<input id="to" type="date"></label><label>Region<select id="region"></select></label><label>Category<select id="category"></select></label><button type="reset">Reset filters</button></form>
+<main><form class="filters" id="filters"><label>From<input id="from" type="date"></label><label>Through<input id="to" type="date"></label><label>Region<select id="region"></select></label><label>Category<select id="category"></select></label><button id="reset" type="button">Reset filters</button></form>
 <p id="status" role="status">Loading transactions…</p><div id="results" hidden><div class="grid metrics" id="metrics"></div><div class="panels"><section><h2>Sales by region</h2><div id="regions"></div></section><section><h2>Sales by category</h2><div id="categories"></div></section><section class="wide"><h2>Monthly performance</h2><div id="months"></div></section></div></div>
 <footer><small><a href="Datatset/DMart_Dataset.csv">Download source CSV</a> · <a href="https://github.com/Aayushk5115/sales_analysis_dmart">Project repository</a><br>Profit margin is total profit divided by total sales. Average discount is weighted equally across source rows.</small></footer></main>
 <script>
@@ -94,7 +94,9 @@ async function load() {
     byId(key).replaceChildren(new Option('All '+(key==='region'?'regions':'categories'),'',true,true),...Array.from(new Set(records.map(r=>r[key]))).sort().map(value=>new Option(value,value)));
   }
   resetDates(); filters.addEventListener('input',render);
-  filters.addEventListener('reset',()=>queueMicrotask(()=>{resetDates();render();}));
+  byId('reset').addEventListener('click',()=>{
+    resetDates(); byId('region').value = ''; byId('category').value = ''; render();
+  });
   render();
 }
 load().catch(error=>{console.error(error);byId('status').textContent='The sales data could not be loaded. Refresh the page to try again.';});
