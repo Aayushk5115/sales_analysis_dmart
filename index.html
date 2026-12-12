@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D-Mart Sales Analytics</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#142b25;background:#f2f6f3;line-height:1.5}*{box-sizing:border-box}header{background:#103d31;color:#fff;padding:44px max(20px,calc((100% - 1120px)/2))}h1{margin:0;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em}header p{margin:.25rem 0 0;color:#d2ece0}main{max-width:1160px;margin:auto;padding:22px 20px 44px}.filters,.card,section{background:white;border:1px solid #d9e5dd;border-radius:14px;padding:16px}.filters,.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}.filters{align-items:end}label{font-size:.85rem;font-weight:650}input,select,button{font:inherit;color:inherit;background:#fff;border:1px solid #a6bdb0;border-radius:7px;width:100%;min-height:40px;padding:5px 8px}button{background:#176348;color:#fff;cursor:pointer;font-weight:650}button:disabled{opacity:.5}.metrics{margin:16px 0}.card strong{display:block;font-size:1.35rem}.card span,small{color:#426359}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wide{grid-column:1/-1}h2{font-size:1.1rem;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #e5eee8}th:first-child,td:first-child{text-align:left}meter{display:block;width:100%;height:12px;accent-color:#217452}footer{margin-top:20px}a{color:#176348}@media(max-width:720px){.panels{grid-template-columns:1fr}}@media(max-width:375px){main{padding-inline:10px}section{padding-inline:8px}}
+</style><body><header><h1>D-Mart Sales Analytics</h1><p>Explore sales and profitability across stores, categories, and months.</p></header>
+<main><form class="filters" id="filters"><label>From<input id="from" type="date"></label><label>Through<input id="to" type="date"></label><label>Region<select id="region"></select></label><label>Category<select id="category"></select></label><button type="reset">Reset filters</button></form>
+<p id="status" role="status">Loading transactions…</p><div id="results" hidden><div class="grid metrics" id="metrics"></div><div class="panels"><section><h2>Sales by region</h2><div id="regions"></div></section><section><h2>Sales by category</h2><div id="categories"></div></section><section class="wide"><h2>Monthly performance</h2><div id="months"></div></section></div></div>
+<footer><small><a href="Datatset/DMart_Dataset.csv">Download source CSV</a> · <a href="https://github.com/Aayushk5115/sales_analysis_dmart">Project repository</a><br>Profit margin is total profit divided by total sales. Average discount is weighted equally across source rows.</small></footer></main>
+<script>
+const byId = id => document.getElementById(id);
+const currency = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+const count = new Intl.NumberFormat('en-IN');
+const percent = new Intl.NumberFormat('en-IN',{style:'percent',maximumFractionDigits:1});
+const filters = byId('filters');
+let records = [], bounds = [];
+function parseCsv(text) {
+  const rows = []; let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i+1] === '"') { field += '"'; i++; }
+      else quoted = !quoted;
+    } else if (!quoted && c === ',') { row.push(field); field = ''; }
+    else if (!quoted && (c === '\r' || c === '\n')) {
+      row.push(field); if (row.some(Boolean)) rows.push(row); row = []; field = '';
+      if (c === '\r' && text[i+1] === '\n') i++;
+    } else field += c;
+  }
+  if (quoted) throw new Error('Unclosed quoted field');
+  row.push(field); if (row.some(Boolean)) rows.push(row);
+  return rows;
+}
+function parseDate(value) {
+  const [m,d,y] = value.split('/').map(Number);
+  const stamp = new Date(Date.UTC(y,m-1,d));
+  if (stamp.getUTCFullYear() !== y || stamp.getUTCMonth() !== m-1 || stamp.getUTCDate() !== d) throw new Error('Invalid order date');
+  return stamp.toISOString().slice(0,10);
+}
+function node(tag,text) {const el = document.createElement(tag); if (text !== undefined) el.textContent = text; return el;}
+function breakdown(rows,key,chronological) {
+  const totals = new Map();
+  for (const row of rows) {
+    const label = key(row);
+    if (!totals.has(label)) totals.set(label,{sales:0,profit:0});
+    const group = totals.get(label); group.sales += row.sales; group.profit += row.profit;
+  }
+  return [...totals].sort(chronological ? (a,b) => a[0].localeCompare(b[0]) : (a,b) => b[1].sales-a[1].sales || a[0].localeCompare(b[0]));
+}
+function showTable(id,groups,label) {
+  const table = node('table'), head = table.createTHead().insertRow(), body = table.createTBody();
+  const max = Math.max(1,...groups.map(([,v])=>v.sales));
+  for (const title of [label,'Sales','Profit']) { const th = node('th',title); th.scope='col'; head.append(th); }
+  for (const [name,totals] of groups) {
+    const tr = body.insertRow(); tr.insertCell().textContent = name;
+    const sales = tr.insertCell(); sales.textContent = currency.format(totals.sales);
+    const meter = node('meter'); meter.max = max; meter.value = Math.max(0,totals.sales); meter.setAttribute('aria-hidden','true'); sales.append(meter);
+    tr.insertCell().textContent = currency.format(totals.profit);
+  }
+  byId(id).replaceChildren(table);
+}
+function resetDates() {byId('from').value = bounds[0]; byId('to').value = bounds[1];}
+function render() {
+  const start = byId('from').value || bounds[0], end = byId('to').value || bounds[1];
+  const region = byId('region').value, category = byId('category').value;
+  const rows = records.filter(r=>r.date>=start && r.date<=end && (!region || r.region===region) && (!category || r.category===category));
+  byId('status').textContent = start>end ? 'Choose an end date on or after the start date.' : rows.length ? count.format(rows.length)+' transaction rows · '+start+' to '+end : 'No transactions match these filters.';
+  byId('results').hidden = !rows.length;
+  if (!rows.length) return;
+  const sum = key => rows.reduce((total,row)=>total+row[key],0);
+  const sales = sum('sales'), profit = sum('profit');
+  const metrics = [['Sales',currency.format(sales)],['Profit',currency.format(profit)],['Profit margin',sales ? percent.format(profit/sales) : '—'],['Orders',count.format(new Set(rows.map(r=>r.order_id)).size)],['Units sold',count.format(sum('quantity'))],['Average discount',percent.format(sum('discount')/rows.length)]];
+  byId('metrics').replaceChildren(...metrics.map(([label,value])=>{const card=node('div'); card.className='card'; card.append(node('span',label),node('strong',value)); return card;}));
+  showTable('regions',breakdown(rows,r=>r.region),'Region');
+  showTable('categories',breakdown(rows,r=>r.category),'Category');
+  showTable('months',breakdown(rows,r=>r.date.slice(0,7),true),'Month');
+}
+async function load() {
+  const response = await fetch('Datatset/DMart_Dataset.csv');
+  if (!response.ok) throw new Error('CSV request failed');
+  const [header,...data] = parseCsv((await response.text()).replace(/^\uFEFF/,''));
+  const required = ['order_id','region','category','sales','profit','quantity','discount','order_date'];
+  if (!header || !data.length || required.some(key=>!header.includes(key))) throw new Error('Missing data or columns');
+  const columns = required.map(key=>header.indexOf(key));
+  records = data.map(line=>{
+    const row = Object.fromEntries(required.map((key,i)=>[key,line[columns[i]]?.trim()]));
+    if (required.some(key=>!row[key])) throw new Error('Incomplete transaction');
+    for (const key of ['sales','profit','quantity','discount']) {
+      row[key] = Number(row[key]); if (!Number.isFinite(row[key])) throw new Error('Invalid numeric value');
+    }
+    row.date = parseDate(row.order_date); return row;
+  });
+  const dates = records.map(r=>r.date).sort(); bounds = [dates[0],dates.at(-1)];
+  for (const key of ['region','category']) {
+    byId(key).replaceChildren(new Option('All '+(key==='region'?'regions':'categories'),'',true,true),...Array.from(new Set(records.map(r=>r[key]))).sort().map(value=>new Option(value,value)));
+  }
+  resetDates(); filters.addEventListener('input',render);
+  filters.addEventListener('reset',()=>queueMicrotask(()=>{resetDates();render();}));
+  render();
+}
+load().catch(error=>{console.error(error);byId('status').textContent='The sales data could not be loaded. Refresh the page to try again.';});
+</script></body></html>
