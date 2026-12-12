@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>D-Mart Sales Analytics</title>
 <style>
-:root{font-family:system-ui,sans-serif;color:#142b25;background:#f2f6f3;line-height:1.5}*{box-sizing:border-box}header{background:#103d31;color:#fff;padding:44px max(20px,calc((100% - 1120px)/2))}h1{margin:0;font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.045em}header p{margin:.25rem 0 0;color:#d2ece0}main{max-width:1160px;margin:auto;padding:22px 20px 44px}.filters,.card,section{background:white;border:1px solid #d9e5dd;border-radius:14px;padding:16px}.filters,.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(152px,1fr))}.filters{align-items:end}label{font-size:.85rem;font-weight:650}input,select,button{font:inherit;color:inherit;background:#fff;border:1px solid #a6bdb0;border-radius:7px;width:100%;min-height:40px;padding:5px 8px}button{background:#176348;color:#fff;cursor:pointer;font-weight:650}button:disabled{opacity:.5}.metrics{margin:16px 0}.card strong{display:block;font-size:1.35rem}.card span,small{color:#426359}.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}.wide{grid-column:1/-1}h2{font-size:1.1rem;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:7px 6px;text-align:right;border-bottom:1px solid #e5eee8}th:first-child,td:first-child{text-align:left}meter{display:block;width:100%;height:12px;accent-color:#217452}footer{margin-top:20px}a{color:#176348}@media(max-width:720px){.panels{grid-template-columns:1fr}}@media(max-width:375px){main{padding-inline:10px}section{padding-inline:8px}}
-</style><body><header><h1>D-Mart Sales Analytics</h1><p>Explore sales and profitability across stores, categories, and months.</p></header>
+:root{font-family:Inter,system-ui,sans-serif;color:#142e27;background:#f3f6f4;line-height:1.5;font-synthesis:none;--muted:#49645a;--border:#dce6df;--green:#08684c;--teal:#176b74}*{box-sizing:border-box}body{margin:0}header{color:white;background:radial-gradient(ellipse at 90% 0%,#217454 0%,transparent 60%),#102f27;padding:30px max(20px,calc((100% - 1160px)/2)) 35px}.hero{display:flex;align-items:end;justify-content:space-between;gap:20px}.brand{color:#b8e3d0;font-size:.78rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;margin:0 0 6px}h1{margin:0;font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.06em;line-height:1.1}header p:not(.brand){margin:.65rem 0 0;color:#ddf2e8}.repo{color:white;text-decoration:none;border:1px solid #8bb8a4;border-radius:8px;padding:8px 14px;white-space:nowrap;font-size:.85rem}main{max-width:1200px;margin:auto;padding:22px 20px 44px}.filters,.card,section{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:0 2px 6px #12392a08}.filters,.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}.filters{align-items:end}label{font-size:.8rem;font-weight:700}input,select,button{display:block;font:inherit;color:inherit;background:#fff;border:1px solid #9eb6ab;border-radius:8px;width:100%;min-width:0;min-height:40px;margin-top:4px;padding:6px 9px}button{background:#e8f3ed;border-color:#b9d5c6;color:#0e523b;cursor:pointer;font-weight:700}button:hover{background:#d9ebe1}:focus-visible{outline:3px solid #067753;outline-offset:3px}.repo:focus-visible{outline-color:white}#status{color:var(--muted);font-size:.85rem;margin:14px 0}.metrics{margin:0 0 18px}.card{border-top:3px solid #6eb69a}.card strong{display:block;font-size:clamp(1.13rem,2.5vw,1.55rem);line-height:1.2;letter-spacing:-.04em;margin-top:6px;font-variant-numeric:tabular-nums}.card span,small,.chart-unit{color:var(--muted)}.card span{font-size:.8rem;font-weight:650}.panels,.trends{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.trends{margin-bottom:16px}.wide{grid-column:1/-1}h2{font-size:1.04rem;letter-spacing:-.015em;margin:0 0 8px}.chart-unit{font-size:.78rem;margin:-3px 0 11px}.chart-scroll{overflow-x:auto;padding:8px 0 3px}.plot{height:170px;display:grid;grid-template-columns:3.5rem minmax(0,1fr);grid-template-rows:1fr 25px;column-gap:6px}.axis{position:relative;font-size:.69rem;color:var(--muted);font-variant-numeric:tabular-nums}.axis span{position:absolute;right:4px;transform:translateY(-50%);white-space:nowrap}.bars{display:grid;position:relative;align-items:stretch;background:repeating-linear-gradient(to bottom,#e2ebe5 0 1px,transparent 1px 25%);border-bottom:1px solid #dce6df}.zero{position:absolute;left:0;right:0;border-top:1px solid #899f93;pointer-events:none}.bar-slot{position:relative}.bar{position:absolute;left:13%;width:74%;background:var(--bar-color,var(--green));border-radius:3px 3px 0 0}.bar.loss{background:#a24531;border-radius:0 0 3px 3px}.labels{display:grid;grid-column:2;align-items:center;font-size:.67rem;color:var(--muted);text-align:center;white-space:nowrap}.labels span{justify-self:center}details summary{font-weight:700;cursor:pointer}details[open] summary{margin-bottom:10px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.88rem}th,td{padding:8px 5px;text-align:right;border-bottom:1px solid #e5eee8}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-size:.78rem}meter{display:block;width:100%;height:9px;accent-color:#217452}footer{margin-top:20px}a{color:var(--green)}@media(max-width:760px){.panels,.trends{grid-template-columns:minmax(0,1fr)}.hero{align-items:start;flex-direction:column}.repo{padding:5px 10px}}@media(max-width:375px){main{padding-inline:10px}section{padding-inline:10px}}
+</style><body><header><div class="hero"><div><p class="brand">D-Mart</p><h1>Sales Analytics</h1><p>Track revenue, profitability, and performance across regions and categories.</p></div><a class="repo" href="https://github.com/Aayushk5115/sales_analysis_dmart">View on GitHub</a></div></header>
 <main><form class="filters" id="filters"><label>From<input id="from" type="date"></label><label>Through<input id="to" type="date"></label><label>Region<select id="region"></select></label><label>Category<select id="category"></select></label><button id="reset" type="button">Reset filters</button></form>
-<p id="status" role="status">Loading transactions…</p><div id="results" hidden><div class="grid metrics" id="metrics"></div><div class="panels"><section><h2>Sales by region</h2><div id="regions"></div></section><section><h2>Sales by category</h2><div id="categories"></div></section><section class="wide"><h2>Monthly performance</h2><div id="months"></div></section></div></div>
-<footer><small><a href="Datatset/DMart_Dataset.csv">Download source CSV</a> · <a href="https://github.com/Aayushk5115/sales_analysis_dmart">Project repository</a><br>Profit margin is total profit divided by total sales. Average discount is weighted equally across source rows.</small></footer></main>
+<p id="status" role="status">Loading transactions…</p><div id="results" hidden><div class="grid metrics" id="metrics"></div><div class="trends"><section aria-labelledby="sales-heading"><h2 id="sales-heading">Monthly sales</h2><p class="chart-unit">Revenue in Indian rupees</p><div id="sales-chart" class="chart-scroll" tabindex="0" aria-label="Monthly sales chart"></div></section><section aria-labelledby="profit-heading"><h2 id="profit-heading">Monthly profit</h2><p class="chart-unit">Profit in Indian rupees</p><div id="profit-chart" class="chart-scroll" tabindex="0" aria-label="Monthly profit chart"></div></section></div><div class="panels"><section><h2>Sales by region</h2><div id="regions"></div></section><section><h2>Sales by category</h2><div id="categories"></div></section><section class="wide"><details><summary>View monthly data table</summary><div id="months"></div></details></section></div></div>
+<footer><small><a href="Datatset/DMart_Dataset.csv">Download source CSV</a><br>Profit margin is total profit divided by total sales. Average discount is weighted equally across source rows.</small></footer></main>
 <script>
 const byId = id => document.getElementById(id);
 const currency = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
@@ -58,6 +58,51 @@ function showTable(id,groups,label) {
   }
   byId(id).replaceChildren(table);
 }
+const monthName = new Intl.DateTimeFormat('en-IN',{month:'short',year:'2-digit',timeZone:'UTC'});
+const axisCurrency = new Intl.NumberFormat('en-IN',{notation:'compact',maximumFractionDigits:1});
+function monthSeries(groups,start,end) {
+  const observed = new Map(groups);
+  const cursor = new Date(start.slice(0,7)+'-01T00:00:00Z');
+  const months = [];
+  while (cursor.toISOString().slice(0,7) <= end.slice(0,7)) {
+    const month = cursor.toISOString().slice(0,7);
+    months.push([month,observed.get(month) || {sales:0,profit:0}]);
+    cursor.setUTCMonth(cursor.getUTCMonth()+1);
+  }
+  return months;
+}
+function showChart(id,months,key) {
+  const values = months.map(([,totals])=>totals[key]);
+  const low = Math.min(0,...values), high = Math.max(0,...values);
+  const step = Math.max(1,Math.pow(10,Math.floor(Math.log10((high-low || 1)/4))));
+  const min = Math.floor(low/step)*step, max = Math.max(min+step,Math.ceil(high/step)*step);
+  const position = value => 100*(max-value)/(max-min);
+  const plot = node('div'); plot.className='plot';
+  plot.style.minWidth = Math.max(270,months.length*17+56)+'px';
+  const axis = node('div'); axis.className='axis'; axis.setAttribute('aria-hidden','true');
+  for (let i=0;i<=4;i++) {
+    const value = max - i*(max-min)/4;
+    const tick = node('span',axisCurrency.format(value)); tick.style.top = (i*25)+'%'; axis.append(tick);
+  }
+  const bars = node('div'), labels = node('div');
+  bars.className='bars'; labels.className='labels';
+  bars.style.gridTemplateColumns = labels.style.gridTemplateColumns = 'repeat('+months.length+',minmax(0,1fr))';
+  if (key==='profit') bars.style.setProperty('--bar-color','var(--teal)');
+  const zero = node('div'); zero.className='zero'; zero.style.top=position(0)+'%'; bars.append(zero);
+  const labelEvery = Math.max(1,Math.ceil(months.length/7));
+  months.forEach(([month,totals],index)=>{
+    const value = totals[key], name = monthName.format(new Date(month+'-01T00:00:00Z'));
+    const slot = node('div'), bar = node('div');
+    slot.className='bar-slot'; bar.className=value<0?'bar loss':'bar';
+    slot.title = name+' · '+currency.format(value);
+    bar.style.top = Math.min(position(0),position(value))+'%';
+    bar.style.height = Math.abs(position(0)-position(value))+'%';
+    slot.append(bar); bars.append(slot);
+    labels.append(node('span',index%labelEvery===0 ? name : ''));
+  });
+  bars.setAttribute('aria-hidden','true'); labels.setAttribute('aria-hidden','true');
+  plot.append(axis,bars,labels); byId(id).replaceChildren(plot);
+}
 function resetDates() {byId('from').value = bounds[0]; byId('to').value = bounds[1];}
 function render() {
   const start = byId('from').value || bounds[0], end = byId('to').value || bounds[1];
@@ -72,7 +117,10 @@ function render() {
   byId('metrics').replaceChildren(...metrics.map(([label,value])=>{const card=node('div'); card.className='card'; card.append(node('span',label),node('strong',value)); return card;}));
   showTable('regions',breakdown(rows,r=>r.region),'Region');
   showTable('categories',breakdown(rows,r=>r.category),'Category');
-  showTable('months',breakdown(rows,r=>r.date.slice(0,7),true),'Month');
+  const months = monthSeries(breakdown(rows,r=>r.date.slice(0,7),true),start < bounds[0] ? bounds[0] : start,end > bounds[1] ? bounds[1] : end);
+  showChart('sales-chart',months,'sales');
+  showChart('profit-chart',months,'profit');
+  showTable('months',months,'Month');
 }
 async function load() {
   const response = await fetch('Datatset/DMart_Dataset.csv');
